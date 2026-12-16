@@ -7,6 +7,7 @@ import { SiteMenu } from '@/components/site/SiteMenu';
 import { HeroScene } from '@/components/site/HeroScene';
 import { Ridge } from '@/components/site/Ridge';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { ChristmasCount, Lights } from '@/components/site/Christmas';
 import { World3D } from '@/components/three/World3D';
 
 type Chapter = { id: string; name?: Words; stories: typeof STORIES };
@@ -35,6 +36,7 @@ const PlayIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5
 export default function Home() {
   const old = chapters('old');
   // the Red Sea opens right after the chapter that tells its story
+  const christmas = STORIES.filter((s) => s.id === 'birth-of-jesus' || s.id === 'wise-men');
   const cut = old.findIndex((c) => c.stories.some((s) => s.id === 'red-sea')) + 1;
   return (
     <>
@@ -45,13 +47,23 @@ export default function Home() {
           <h1><Tr w={SITE.headline} /></h1>
           <p><Tr w={SITE.tagline} /></p>
           <div className="hero-links">
-            <Link href={`/story/${STORIES[0].id}/`} className="btn"><PlayIcon /><Tr w={SITE.start} /></Link>
+            <Link href="/story/birth-of-jesus/" className="btn xmas-only"><PlayIcon /><Tr w={SITE.watchChristmas} /></Link>
+            <Link href={`/story/${STORIES[0].id}/`} className="btn not-xmas"><PlayIcon /><Tr w={SITE.start} /></Link>
             <a href="#new-testament" className="btn quiet"><Tr w={SITE.new} /></a>
           </div>
         </div>
         <Ridge far="var(--sand-far)" near="var(--sand)" phase={0.4} />
       </header>
       <main>
+        {/* shown only in Christmas mode */}
+        <section className="land sand xmas-only first-christmas">
+          <Lights />
+          <div className="wrap">
+            <h2><Tr w={SITE.firstChristmas} /></h2>
+            <ChristmasCount />
+            <div className="grid" data-n="2">{christmas.map((s) => <StoryCard key={s.id} story={s} />)}</div>
+          </div>
+        </section>
         <div className="land sand" id="old-testament">
           <div className="wrap">
             <h2><Tr w={SITE.old} /></h2>

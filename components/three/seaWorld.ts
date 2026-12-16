@@ -86,15 +86,19 @@ export function seaWorld(): World {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler();
 
   // pillar of cloud / fire
-  const flames = ['#f2500f', '#ff8420', '#ffbe3a'];
-  const pillarMats = flames.map(() => new THREE.MeshLambertMaterial({ color: '#fff', emissive: '#000', flatShading: true, fog: false }));
+  const pillarMat = new THREE.MeshLambertMaterial({ color: '#fff', emissive: '#8a8474', flatShading: true, fog: false });
   const pillar = Array.from({ length: 22 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + r() * 0.9, 1), pillarMats[i % 3]);
-    m.userData = { y: i * 0.95, a: r() * 6, k: 0.5 + r() * 0.5, d: [0.2, 0, -0.1][i % 3] };
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + r() * 0.9, 1), pillarMat);
+    m.userData = { y: i * 0.95, a: r() * 6, k: 0.5 + r() * 0.5 };
     scene.add(m);
     return m;
   });
   const soft = glowTexture();
+  const flames = Array.from({ length: 54 }, (_, i) => {
+    const s = glow(soft, ['#ff4a12', '#ff7a1c', '#ffb638'][i % 3], 5);
+    scene.add(s);
+    return { s, a: r(), x: r() * 2 - 1, v: 0.16 + r() * 0.12 };
+  });
   const halo = glow(soft, '#fff', 46);
   halo.position.set(0, 12, -56);
   const fire = new THREE.PointLight('#ff9a3c', 0, 70, 1.1);
@@ -138,7 +142,7 @@ export function seaWorld(): World {
       blend(key.color, '#ffedca', '#93a4ff', m);
       key.intensity = 2.1 - m * 1.2;
       blend(deep, '#2f7f9e', '#1a3f78', m);
-      blend(shallow, '#58b0bd', '#2f68a4', m);
+      blend(shallow, '#4fb3c6', '#2f68a4', m);
       blend(foam, '#f4fbf6', '#b9cdf4', m);
 
       // the sea itself
@@ -159,7 +163,7 @@ export function seaWorld(): World {
         wp.setXYZ(i, x + Math.sin(y * 1.6 + t * 1.4 + z * 0.6) * 0.14 * open * (1 - smooth(2, 5, out)), y, z);
         const lift = smooth(0.2, 0.95, wall) * smooth(0.5, 1, shore);
         c.copy(deep).lerp(shallow, 0.5 + wave * 1.6 - (1 - lift) * 0.2);
-        const crest = open * Math.exp(-(((out - 0.95) / 0.45) ** 2)) + (1 - shore) * 0.8 + Math.max(0, wave - 0.27) * 2.2;
+        const crest = open * Math.exp(-(((out - 1) / 0.3) ** 2)) + (1 - shore) * 0.8 + Math.max(0, wave - 0.27) * 2.2;
         c.lerp(foam, Math.min(0.92, crest));
         wc.setXYZ(i, c.r, c.g, c.b);
       }
@@ -187,15 +191,19 @@ export function seaWorld(): World {
       moses.root.position.y = 0.72;
       raised.rotation.x = -0.15 - open * 0.12 + Math.sin(t * 0.8) * 0.02;
 
-      pillarMats.forEach((x, i) => {
-        blend(x.color, '#ffffff', '#5a1c06', m);
-        blend(x.emissive, '#8a8474', flames[i], m);
+      flames.forEach(({ s, a, x, v }, i) => {
+        const life = (t * v + a) % 1;
+        const wide = Math.sin(Math.min(1, life * 1.6 + 0.2) * Math.PI * 0.62);
+        s.position.set((x * 1.5 + Math.sin(t * 2.2 + a * 20 + life * 5) * 0.5) * wide, -1.5 + life * 21, -52 + x);
+        s.scale.set(4.6 * (1.15 - life * 0.75), 7 * (1.1 - life * 0.6), 1);
+        s.material.opacity = m * Math.min(1, life * 7) * (1 - life) ** 0.8 * (i % 3 ? 0.5 : 0.75);
       });
       pillar.forEach((b) => {
-        const { y, a, k, d } = b.userData;
+        const { y, a, k } = b.userData;
         const rise = (y + t * (0.35 + m * 1.6)) % 21;
-        b.position.set(Math.sin(a + t * 0.5 * k + rise * 0.4) * 0.8, rise - 1, -58 + Math.cos(a + rise) * 0.7 - d * 8 * m);
-        b.scale.setScalar((1.25 + (d - 0.15) * m) * (1 - Math.abs(rise / 21 - 0.45) * (0.5 + m * 0.7)));
+        b.position.set(Math.sin(a + t * 0.5 * k + rise * 0.4) * 0.8, rise - 1, -58 + Math.cos(a + rise) * 0.7);
+        b.visible = m < 0.98;
+        b.scale.setScalar(1.25 * (1 - m) * (1 - Math.abs(rise / 21 - 0.45) * 0.5));
         b.rotation.y = t * 0.3 * k + a;
       });
       blend(halo.material.color, '#fff0c8', '#ff8a35', m);

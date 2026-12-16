@@ -10,12 +10,12 @@ import { useTheme } from '../site/Theme';
 export function World3D({ name, follow, fallback }: { name: 'hero' | 'sea'; follow: 'leave' | 'cross'; fallback?: ReactNode }) {
   const { theme } = useTheme();
   const box = useRef<HTMLDivElement>(null);
-  const night = useRef(theme === 'dark');
+  const mode = useRef(theme);
   const redraw = useRef<() => void>(() => {});
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   useEffect(() => {
-    night.current = theme === 'dark';
+    mode.current = theme;
     redraw.current();
   }, [theme]);
 
@@ -36,7 +36,7 @@ export function World3D({ name, follow, fallback }: { name: 'hero' | 'sea'; foll
       renderer.shadowMap.type = THREE.PCFShadowMap;
       el.appendChild(renderer.domElement);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let raf = 0, seen = true, last = 0, t = 8, px = 0, py = 0, m = document.documentElement.dataset.theme === 'dark' ? 1 : 0;
+      let raf = 0, seen = true, last = 0, t = 8, px = 0, py = 0, m = document.documentElement.dataset.theme === 'light' ? 0 : 1, x = document.documentElement.dataset.theme === 'christmas' ? 1 : 0;
       const size = () => {
         const { clientWidth: W, clientHeight: H } = el;
         if (!W || !H) return;
@@ -52,10 +52,13 @@ export function World3D({ name, follow, fallback }: { name: 'hero' | 'sea'; foll
         return Math.min(1, Math.max(0, v));
       };
       const draw = (dt: number) => {
-        const goal = night.current ? 1 : 0;
+        const goal = mode.current === 'light' ? 0 : 1;
+        const goalX = mode.current === 'christmas' ? 1 : 0;
+        const near = (a: number, b: number) => (still ? b : a + Math.sign(b - a) * Math.min(Math.abs(b - a), dt / 1.6));
         // about a second and a half from morning to night
-        m = still ? goal : m + Math.sign(goal - m) * Math.min(Math.abs(goal - m), dt / 1.6);
-        w.update({ t, dt, night: m * m * (3 - 2 * m), scroll: still && follow === 'cross' ? 0.72 : still ? 0 : scroll(), px, py });
+        m = near(m, goal);
+        x = near(x, goalX);
+        w.update({ t, dt, night: m * m * (3 - 2 * m), xmas: x * x * (3 - 2 * x), scroll: still && follow === 'cross' ? 0.72 : still ? 0 : scroll(), px, py });
         renderer.render(w.scene, w.camera);
       };
       const tick = (now: number) => {

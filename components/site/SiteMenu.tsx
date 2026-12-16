@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { LANGS, type Lang } from '@/lib/engine/i18n';
 import { SITE } from '@/lib/site-words';
-import { ThemeToggle } from './Theme';
+import { ThemeSwitch } from './Theme';
 import { useLanguage } from './Language';
 
 /** Hamburger menu: language dropdown and the main places on the site. */
@@ -34,7 +34,7 @@ export function SiteMenu() {
   const close = () => setOpen(false);
   return (
     <div className="header-tools">
-    <ThemeToggle />
+    <ThemeSwitch />
     <div className="site-menu" ref={box}>
       <button ref={button} className="burger" aria-expanded={open} aria-controls="site-menu-panel" aria-label={SITE.menu[lang]} onClick={() => setOpen(!open)}>
         <i /><i /><i />

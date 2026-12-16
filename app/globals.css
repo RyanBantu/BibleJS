@@ -25,7 +25,7 @@
   --display: var(--f-serif), var(--f-serif-te), var(--f-serif-ta), Georgia, serif;
   --body: var(--f-nunito), var(--f-telugu), var(--f-tamil), 'Trebuchet MS', sans-serif;
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'], :root[data-theme='christmas'] {
   --text: #f5e9d0;
   --text-soft: #c3b4c6;
   --sand: #2d2846;
@@ -44,6 +44,23 @@
   --field-line: #6a5c92;
   color-scheme: dark;
 }
+/* Christmas: evergreen and cranberry under a night sky, with snow along the hills */
+:root[data-theme='christmas'] {
+  --text: #fbf1da;
+  --text-soft: #bcd0c2;
+  --sand: #14382f;
+  --sand-far: #d5e2f0;
+  --green: #4a1b2a;
+  --green-far: #d5e2f0;
+  --night-far: #d5e2f0;
+  --chapter: #f4c45e;
+  --chapter-green: #f4c45e;
+  --chip: #23564a;
+  --panel: #143a31;
+  --field: #0d2a24;
+  --field-line: #4d8474;
+}
+:root:not([data-theme='christmas']) .xmas-only, :root[data-theme='christmas'] .not-xmas { display: none; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--night); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.5; }
@@ -78,6 +95,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .hero > .ridge { position: absolute; left: 0; bottom: 0; }
 
+/* the first Christmas */
+.first-christmas { position: relative; }
+.land.first-christmas > .wrap { padding-top: 104px; padding-bottom: 40px; }
+.lights { position: absolute; top: 0; left: 0; width: 100%; height: 70px; }
+.bulb { animation: twinkle 2.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.45; } }
+.xmas-count { margin: 6px 0 22px; font-size: 20px; font-weight: 800; color: var(--chapter); }
+
 /* the Red Sea */
 .crossing { position: relative; height: clamp(620px, 112vh, 1080px); overflow: hidden; background: var(--sky); color: var(--on-sky); }
 .crossing > .ridge { position: absolute; left: 0; bottom: 0; }
@@ -88,13 +113,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* header: light and dark switch, then the menu */
 .header-tools { display: flex; align-items: center; gap: 10px; }
-.theme-toggle { position: relative; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: var(--milk); color: var(--ink); overflow: hidden; }
-.theme-toggle:hover { background: #fff; }
-.theme-toggle svg { position: absolute; left: 12px; top: 12px; width: 26px; height: 26px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1); }
-.theme-toggle .sun { color: #c9702e; }
-.theme-toggle .moon { color: #3d3a78; stroke: none; transform: translateY(44px) rotate(60deg); }
-[data-theme='dark'] .theme-toggle .sun { transform: translateY(-44px) rotate(-60deg); }
-[data-theme='dark'] .theme-toggle .moon { transform: none; }
+.modes { display: flex; padding: 4px; border-radius: 25px; background: var(--milk); }
+.modes button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; color: #7a6672; transition: background 0.3s, color 0.3s; }
+.modes svg { width: 23px; height: 23px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.modes [data-mode='dark'] svg, .modes [data-mode='christmas'] svg { stroke: none; }
+.modes button:hover { color: var(--ink); }
+.modes [aria-pressed='true'], .modes [aria-pressed='true']:hover { background: var(--ink); color: var(--marigold); }
+.modes :focus-visible { outline-color: var(--rust); outline-offset: 1px; border-radius: 50%; }
+:root:not([data-season='christmas']) .modes [data-mode='christmas'] { display: none; }
 
 /* hamburger menu */
 .site-menu { position: relative; }
@@ -233,11 +259,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .wrap { padding: 0 18px; }
   .hero { height: 92svh; min-height: 620px; max-height: 820px; }
   .crossing { height: 100svh; min-height: 600px; max-height: 820px; }
-  .header-tools { gap: 8px; }
+  .header-tools { gap: 8px; margin-left: auto; }
+  .topbar .all { display: none; } /* it is in the menu */
+  .modes button { width: 40px; }
   /* shift the wide scene so the setting sun and the family stay in frame */
   .hero-scene { left: auto; right: -75px; width: calc(100% + 520px); }
   .hero-scene svg { transform: translateY(58px); overflow: visible; } /* keep the family clear of the button */
   .hero-text { padding-top: 92px; }
+  .crossing-text { padding-top: 96px; }
   .hero-links .quiet { display: none; } /* it is in the menu */
   .grid { gap: 24px 14px; }
   .thumb { border-radius: 14px; }
@@ -266,5 +295,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

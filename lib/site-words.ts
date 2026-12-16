@@ -27,6 +27,11 @@ export const SITE = {
   next: { en: 'Next story', te: 'తదుపరి కథ', ta: 'அடுத்த கதை', es: 'Siguiente historia', id: 'Cerita berikutnya' },
   again: { en: 'Watch again', te: 'మళ్ళీ చూడండి', ta: 'மீண்டும் பார்க்க', es: 'Ver otra vez', id: 'Tonton lagi' },
   language: { en: 'Language', te: 'భాష', ta: 'மொழி', es: 'Idioma', id: 'Bahasa' },
+  mode: { en: 'Colours', te: 'రంగులు', ta: 'வண்ணங்கள்', es: 'Colores', id: 'Warna' },
+  light: { en: 'Light mode', te: 'లైట్ మోడ్', ta: 'ஒளிப் பயன்முறை', es: 'Modo claro', id: 'Mode terang' },
+  christmas: { en: 'Christmas mode', te: 'క్రిస్మస్ మోడ్', ta: 'கிறிஸ்துமஸ் பயன்முறை', es: 'Modo Navidad', id: 'Mode Natal' },
+  firstChristmas: { en: 'The first Christmas', te: 'మొదటి క్రిస్మస్', ta: 'முதல் கிறிஸ்துமஸ்', es: 'La primera Navidad', id: 'Natal yang pertama' },
+  watchChristmas: { en: 'Watch the Christmas story', te: 'క్రిస్మస్ కథ చూడండి', ta: 'கிறிஸ்துமஸ் கதையைப் பார்க்க', es: 'Ver la historia de Navidad', id: 'Tonton kisah Natal' },
   dark: { en: 'Dark mode', te: 'డార్క్ మోడ్', ta: 'இருண்ட பயன்முறை', es: 'Modo oscuro', id: 'Mode gelap' },
   crossing: {
     en: 'The sea opened, and they walked through',
@@ -45,6 +50,20 @@ export const SITE = {
     id: 'Diceritakan dengan sederhana untuk segala usia. Setiap cerita mencantumkan bagian Alkitabnya, agar kamu bisa membaca kisah lengkapnya.',
   },
 } satisfies Record<string, Words>;
+
+const MERRY: Words = { en: 'Merry Christmas!', te: 'క్రిస్మస్ శుభాకాంక్షలు!', ta: 'கிறிஸ்துமஸ் வாழ்த்துகள்!', es: '¡Feliz Navidad!', id: 'Selamat Natal!' };
+
+/** Days left until Christmas, or the greeting from Christmas Day on. */
+export function christmasCount(lang: Lang, n: number): string {
+  if (n <= 0) return MERRY[lang];
+  return {
+    en: `${n} ${n === 1 ? 'day' : 'days'} until Christmas`,
+    te: `క్రిస్మస్‌కు ఇంకా ${n} ${n === 1 ? 'రోజు' : 'రోజులు'}`,
+    ta: `கிறிஸ்துமஸுக்கு இன்னும் ${n} ${n === 1 ? 'நாள்' : 'நாட்கள்'}`,
+    es: n === 1 ? 'Falta 1 día para Navidad' : `Faltan ${n} días para Navidad`,
+    id: `${n} hari lagi menuju Natal`,
+  }[lang];
+}
 
 /** Chapters of the home page: each starts at the story named here and runs to the next one. */
 export const CHAPTERS: Record<string, Words> = {

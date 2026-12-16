@@ -29,6 +29,7 @@ The art style is flat 2D, as in the original Good Samaritan video. Drawing it wi
 | --- | --- |
 | `app/` | Next.js pages: home grid and `/story/[id]` player |
 | `components/Player.tsx` | Clock, narration (MP3 or browser voice), subtitles, controls |
+| `components/site/`, `components/three/` | Menu, language, light and dark mode, and the Three.js scenes on the home page |
 | `components/scene/` | Stage, Background, Person, Animals, Props, Effects |
 | `lib/engine/` | Scene DSL compiler, timeline, colours |
 | `stories/` | One file per story (data only) |

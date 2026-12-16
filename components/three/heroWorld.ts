@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nativity } from './nativity';
 import { add, blend, camel, glow, glowTexture, mat, palm, person, seeded, sheep, skyDome, smooth, starField, type Walker, type World } from './kit';
 
 const ROAD = 3.2;
@@ -79,17 +80,23 @@ export function heroWorld(): World {
   }
   land.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   land.computeVertexNormals();
-  const sand = new THREE.Mesh(land, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const landMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const snowy: THREE.MeshLambertMaterial[] = [landMat]; // these turn white at Christmas
+  const sand = new THREE.Mesh(land, landMat);
   sand.receiveShadow = true;
   scene.add(sand);
 
+  const rocks: string[] = [];
   // mountains, with the ark at rest on the tallest
   for (const [x, z, rad, h, col] of [[25, -46, 17, 13.5, '#b98a5e'], [43, -54, 18, 11, '#b08560'], [4, -60, 17, 9, '#c79a6c'], [-30, -58, 22, 10, '#c79a6c'], [-52, -56, 20, 13, '#b98a5e']] as const) {
     const geo = new THREE.CylinderGeometry(x === 25 ? 3.1 : 0.2, rad, h, 9, 4);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) if (p.getY(i) < h / 2 - 0.1 && p.getY(i) > -h / 2 + 0.1) p.setX(i, p.getX(i) * (1 + Math.sin(i * 12.9) * 0.09));
     geo.computeVertexNormals();
-    const m = add(scene, geo, mat(col), x, h / 2 - 1, z);
+    const rock = mat(col);
+    snowy.push(rock);
+    rocks.push(col);
+    const m = add(scene, geo, rock, x, h / 2 - 1, z);
     m.castShadow = false;
   }
   const boat = ark();
@@ -136,6 +143,12 @@ export function heroWorld(): World {
     door.castShadow = false;
   }
 
+  // Christmas: the stable, at the edge of the town
+  const stable = nativity();
+  const SX = 3.9, SZ = -1.6;
+  stable.root.position.set(SX, ground(SX, SZ) - 0.05, SZ);
+  scene.add(stable.root);
+
   // the travellers
   const road: [Walker, number, number, number][] = [
     [person('#3f6e9a', '#f3ead0', { staff: true }), 0, 0, 1.15],
@@ -152,18 +165,16 @@ export function heroWorld(): World {
     scene.add(w.root);
   }
 
-  // sun, moon and stars
+  // sun and stars
   const soft = glowTexture();
   const sun = new THREE.Mesh(new THREE.CircleGeometry(3.6, 48), new THREE.MeshBasicMaterial({ color: '#ffe7a0', fog: false, transparent: true }));
   const sunGlow = glow(soft, '#ffd98a', 30);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(1.7, 20, 16), new THREE.MeshBasicMaterial({ color: '#f5ecd2', fog: false, transparent: true }));
-  const moonGlow = glow(soft, '#aab6ff', 15);
   const star = glow(glowTexture(true), '#fff0bd', 8);
   const starsA = starField(320, 3, 190, 62, 6, -85);
   const starsB = starField(220, 9, 190, 62, 6, -85);
-  scene.add(sun, sunGlow, moon, moonGlow, star, starsA, starsB);
+  scene.add(sun, sunGlow, star, starsA, starsB);
   const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 3.4, 9, 24, 1, true),
+    new THREE.CylinderGeometry(0.04, 3.4, 8, 24, 1, true),
     new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { o: { value: 0 } },
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -214,9 +225,20 @@ export function heroWorld(): World {
   const specks = new THREE.Points(speckGeo, speckMat);
   scene.add(specks);
 
+  const flakes = 620;
+  const snow = new Float32Array(flakes * 3);
+  const drift = Array.from({ length: flakes }, () => [(r() - 0.5) * 44, r() * 18, -16 + r() * 32, 0.5 + r() * 0.7]);
+  const snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(snow, 3));
+  const snowMat = new THREE.PointsMaterial({ map: soft, size: 0.3, color: '#fff', transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const snowfall = new THREE.Points(snowGeo, snowMat);
+  snowfall.frustumCulled = false;
+  scene.add(snowfall);
+
   let centre = 0, lookY = 6.6, dist = 24, camY = 5.4;
   let cx = 0, cy = 0;
-  let walked = 13;
+  let walked = 13, arriving = false;
+  const ARRIVE = -0.4; // where the leader stops, just short of the stable
   return {
     scene,
     camera,
@@ -228,7 +250,7 @@ export function heroWorld(): World {
       dist = tall ? 25 : 24;
       camY = tall ? 4.8 : 4.7;
     },
-    update({ t, dt, night: m, scroll, px, py }) {
+    update({ t, dt, night: m, xmas: x, scroll, px, py }) {
       // camera drifts with the pointer and sinks a little as you scroll away
       cx += (px * 1.5 - cx) * Math.min(1, dt * 3);
       cy += (py * 0.6 - cy) * Math.min(1, dt * 3);
@@ -239,26 +261,26 @@ export function heroWorld(): World {
       blend(sky.u.b.value, '#b9dcea', '#1c2558', m);
       blend(sky.u.c.value, '#ffe3b0', '#5a4a86', m);
       blend(fog.color, '#f6d9a8', '#443c74', m);
-      blend(hemi.color, '#eaf4ff', '#6d7fd0', m);
+      blend(hemi.color, '#eaf4ff', '#6468dc', m);
       blend(hemi.groundColor, '#dcae74', '#2b2650', m);
       hemi.intensity = 1.9 - m * 0.75;
-      blend(key.color, '#ffe6bd', '#a9b8ff', m);
+      blend(key.color, '#ffe6bd', '#8794ff', m);
       key.intensity = 2.5 - m * 1.35;
       key.position.set(-14 + m * 26, 17, 17);
 
-      // day sinks behind the hills while the moon and the star rise
+      // day sinks behind the hills while the star rises
       const set = smooth(0, 0.75, m), rise = smooth(0.25, 1, m);
       sun.position.set(-1, 9.6 - set * 22, -75);
       sunGlow.position.copy(sun.position).setZ(-74);
       sunGlow.material.opacity = 0.42 * (1 - set);
-      moon.position.set(35, -9 + rise * 31, -78);
-      moonGlow.position.copy(moon.position).setZ(-69);
-      moonGlow.material.opacity = 0.55 * rise;
-      star.position.set(8.6, 9.2 + Math.sin(t * 0.6) * 0.08, -12);
-      star.scale.setScalar((6.6 + Math.sin(t * 1.7) * 0.5) * (0.2 + 0.8 * rise));
+      // at Christmas the star comes to rest over the stable
+      const sx = 8.6 + (SX - 8.6) * x, sz = -12 + (SZ + 11.2) * x;
+      star.position.set(sx, 8.1 - x * 1.15 + Math.sin(t * 0.6) * 0.08, sz);
+      star.scale.setScalar((6.6 - x * 1 + Math.sin(t * 1.7) * 0.5) * (0.2 + 0.8 * rise));
       star.material.opacity = rise;
       star.material.rotation = Math.sin(t * 0.25) * 0.05;
-      beam.position.set(8.6, 4.7, -12);
+      beam.position.set(sx, 4.1 - x * 1.15, sz);
+      beam.scale.set(1 - x * 0.25, 1, 1 - x * 0.25);
       (beam.material as THREE.ShaderMaterial).uniforms.o.value = rise * (0.6 + Math.sin(t * 1.1) * 0.08);
       starsA.material.opacity = rise * (0.75 + Math.sin(t * 1.3) * 0.25);
       starsB.material.opacity = rise * (0.7 + Math.cos(t * 0.9) * 0.3);
@@ -273,15 +295,39 @@ export function heroWorld(): World {
         if (g.position.x > 62) g.position.x = -62;
       });
 
-      walked += dt * 0.95;
+      for (const s of snowy) {
+        blend(s.emissive, '#000000', '#56639c', x);
+        blend(s.color, '#ffffff', '#c3cdf2', x);
+      }
+      for (let i = 1; i < snowy.length; i++) snowy[i].color.set(rocks[i - 1]).lerp(new THREE.Color('#c9d2f0'), x * 0.75);
+      stable.update(t, x);
+      boat.visible = x < 0.5; // one story at a time
+      snowfall.visible = x > 0.01;
+      if (snowfall.visible) {
+        snowMat.opacity = 0.85 * x;
+        for (let i = 0; i < flakes; i++) {
+          const [a, b, c2, v] = drift[i];
+          snow[i * 3] = a + Math.sin(t * 0.5 * v + i) * 0.7;
+          snow[i * 3 + 1] = 17 - ((b + t * v) % 18);
+          snow[i * 3 + 2] = c2;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+      }
+
+      // at Christmas the travellers arrive at the stable and stop; otherwise they keep walking
+      if (x > 0.45 && !arriving) walked = ARRIVE - 5.5;
+      arriving = x > 0.45;
+      const pace = arriving ? Math.min(1, Math.max(0, (ARRIVE - walked) / 1.4)) : 1;
+      walked += dt * 0.95 * pace;
       for (const [w, dx, dz, s] of road) {
         // everyone loops round together once the whole caravan has passed
         const x = ((((walked + dx + 34) % 74) + 74) % 74) - 34;
         const z = ROAD + dz;
         w.root.position.set(x, ground(x, z) - 0.02, z);
-        w.step((walked * 3.1) / s + dx);
+        w.step((walked * 3.1) / s + dx, smooth(0, 0.35, pace));
       }
       palms.forEach((p, i) => {
+        if (i === 2) p.root.visible = x < 0.5; // makes room for the stable
         p.crown.rotation.z = Math.sin(t * 0.9 + i) * 0.06;
         p.crown.rotation.x = Math.cos(t * 0.7 + i * 2) * 0.05;
       });
@@ -289,9 +335,10 @@ export function heroWorld(): World {
       doves.forEach(({ g, L, R, i }) => {
         const a = t * 0.17 + 0.6;
         const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
-        const X = 8 + Math.cos(a - row * 0.075) * (9 + side * row * 0.42), Z = -16 + Math.sin(a - row * 0.075) * (8 + side * row * 0.42);
+        const X = 8 + Math.cos(a - row * 0.11) * (9 + side * row * 0.6), Z = -16 + Math.sin(a - row * 0.11) * (8 + side * row * 0.6);
         g.position.set(X, 7.6 + Math.sin(t * 0.5 + i) * 0.25, Z);
-        g.rotation.y = -(a - row * 0.075) - Math.PI / 2;
+        g.visible = x < 0.5; // the angels have the sky at Christmas
+        g.rotation.y = -(a - row * 0.11) - Math.PI / 2;
         const flap = Math.sin(t * 7 + i * 1.1) * 0.75;
         L.rotation.x = -flap;
         R.rotation.x = flap;

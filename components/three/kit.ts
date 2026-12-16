@@ -26,7 +26,8 @@ export const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export type Walker = { root: THREE.Group; step: (phase: number) => void };
+/** `step` poses a walker for a phase of the stride; `k` is how big the steps are (0 = standing still). */
+export type Walker = { root: THREE.Group; step: (phase: number, k?: number) => void };
 
 /** A traveller in the style of the story characters: column robe, narrow belt, small head, one eye dot. Faces +x. */
 export function person(robe: string, cloth: string | null, { staff = false, beard = true, skin = '#d9a478' } = {}): Walker {
@@ -63,11 +64,11 @@ export function person(robe: string, cloth: string | null, { staff = false, bear
   }
   return {
     root,
-    step(p) {
-      body.position.y = Math.abs(Math.sin(p)) * 0.06;
-      body.rotation.z = Math.sin(p) * 0.025;
-      if (!staff) arm.rotation.z = Math.sin(p) * 0.4;
-      arm2.rotation.z = -Math.sin(p) * 0.4;
+    step(p, k = 1) {
+      body.position.y = Math.abs(Math.sin(p)) * 0.06 * k;
+      body.rotation.z = Math.sin(p) * 0.025 * k;
+      if (!staff) arm.rotation.z = Math.sin(p) * 0.4 * k;
+      arm2.rotation.z = -Math.sin(p) * 0.4 * k;
     },
   };
 }
@@ -113,10 +114,10 @@ export function camel(blanket: string, rider?: Walker): Walker {
   }
   return {
     root,
-    step(p) {
-      walk(p, 0.36);
-      body.position.y = Math.sin(p * 2) * 0.04;
-      body.rotation.z = Math.sin(p) * 0.018;
+    step(p, k = 1) {
+      walk(p, 0.36 * k);
+      body.position.y = Math.sin(p * 2) * 0.04 * k;
+      body.rotation.z = Math.sin(p) * 0.018 * k;
       head.rotation.z = Math.sin(p + 0.8) * 0.09;
       tail.rotation.x = Math.sin(p * 1.3) * 0.3;
     },
@@ -135,9 +136,9 @@ export function sheep(size = 1): Walker {
   root.scale.setScalar(size);
   return {
     root,
-    step(p) {
-      walk(p * 1.4, 0.45);
-      body.position.y = Math.abs(Math.sin(p * 1.4)) * 0.05;
+    step(p, k = 1) {
+      walk(p * 1.4, 0.45 * k);
+      body.position.y = Math.abs(Math.sin(p * 1.4)) * 0.05 * k;
     },
   };
 }
@@ -257,10 +258,10 @@ export function disposeScene(scene: THREE.Scene) {
   });
 }
 
-/** What every 3D scene gives the canvas component. `night` runs 0 (light mode) to 1 (dark mode). */
+/** What every 3D scene gives the canvas component. `night` runs 0 (light mode) to 1 (dark mode); `xmas` runs 0 to 1 for Christmas mode, on top of night. */
 export type World = {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   resize: (aspect: number) => void;
-  update: (s: { t: number; dt: number; night: number; scroll: number; px: number; py: number }) => void;
+  update: (s: { t: number; dt: number; night: number; xmas: number; scroll: number; px: number; py: number }) => void;
 };
