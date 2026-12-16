@@ -211,7 +211,7 @@ export function Player({ story: source, translations, next }: { story: Story; tr
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.('.header-tools')) return; // the menu has its own keys
+      if ((e.target as Element).closest?.('.header-tools, .timeline')) return; // the menu has its own keys
       if (e.code === 'Space') {
         e.preventDefault();
         playing ? pause() : play();
@@ -219,6 +219,7 @@ export function Player({ story: source, translations, next }: { story: Story; tr
       if (e.code === 'ArrowRight') seek(Math.min(tl.duration, tRef.current + 5));
       if (e.code === 'ArrowLeft') seek(Math.max(0, tRef.current - 5));
       if (e.key === 'c') setCc((x) => !x);
+      if (e.key === 'Escape' && !document.fullscreenElement) setFs(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -227,9 +228,21 @@ export function Player({ story: source, translations, next }: { story: Story; tr
   const toggleFs = () => {
     const el = boxRef.current;
     if (!el) return;
-    if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else if (fs) setFs(false);
+    else if (el.requestFullscreen) {
+      el.requestFullscreen()
+        // phones that allow it turn the story sideways, where it fits best
+        .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape').catch(() => {}))
+        .catch(() => setFs(true));
+    } else setFs(true); // iPhones cannot put a page element in full screen, so fill the window instead
   };
+
+  // stop the page behind from scrolling while the player fills the window
+  useEffect(() => {
+    document.documentElement.classList.toggle('player-open', fs);
+    return () => document.documentElement.classList.remove('player-open');
+  }, [fs]);
 
   const wake = useCallback(() => {
     setIdle(false);

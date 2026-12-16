@@ -1,29 +1,20 @@
 import Link from 'next/link';
 import { STORIES } from '@/stories';
 import { StoryCard } from '@/components/StoryCard';
-import { CHAPTERS, SITE, type Words } from '@/lib/site-words';
+import { chapterAnchor, chapters, type Chapter } from '@/lib/chapters';
+import { SITE } from '@/lib/site-words';
 import { Tr } from '@/components/site/Language';
 import { SiteMenu } from '@/components/site/SiteMenu';
 import { HeroScene } from '@/components/site/HeroScene';
 import { Ridge } from '@/components/site/Ridge';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { ChristmasCount, Lights } from '@/components/site/Christmas';
+import { Timeline } from '@/components/site/Timeline';
 import { World3D } from '@/components/three/World3D';
-
-type Chapter = { id: string; name?: Words; stories: typeof STORIES };
-
-function chapters(which: 'old' | 'new') {
-  const out: Chapter[] = [];
-  for (const s of STORIES.filter((x) => x.testament === which)) {
-    if (CHAPTERS[s.id] || !out.length) out.push({ id: s.id, name: CHAPTERS[s.id], stories: [] });
-    out[out.length - 1].stories.push(s);
-  }
-  return out;
-}
 
 const Chapters = ({ list }: { list: Chapter[] }) =>
   list.map((c) => (
-    <section key={c.id} className="chapter">
+    <section key={c.id} id={chapterAnchor(c.id)} className="chapter">
       {c.name && <h3 className="chapter-name"><Tr w={c.name} /></h3>}
       <div className="grid" data-n={c.stories.length}>
         {c.stories.map((s) => <StoryCard key={s.id} story={s} />)}
@@ -94,6 +85,7 @@ export default function Home() {
         </div>
       </main>
       <SiteFooter />
+      <Timeline />
     </>
   );
 }

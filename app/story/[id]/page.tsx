@@ -9,6 +9,7 @@ import { Tr } from '@/components/site/Language';
 import { SiteMenu } from '@/components/site/SiteMenu';
 import { storyWords } from '@/components/site/storyWords';
 import { Ridge } from '@/components/site/Ridge';
+import { Timeline } from '@/components/site/Timeline';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
 export function generateStaticParams() {
@@ -51,6 +52,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
         </div>
       </main>
       <SiteFooter />
+      <Timeline key={story.id} current={story.id} />
     </div>
   );
 }

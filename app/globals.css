@@ -224,9 +224,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .controls input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--milk); }
 
 /* full screen: controls float over the picture and slip away */
-.player.fs { width: 100%; max-width: none; height: 100%; border-radius: 0; background: #000; }
-.player.fs .screen { height: 100%; aspect-ratio: auto; }
-.player.fs .picture svg { width: 100%; height: 100%; }
+.player.fs { position: fixed; inset: 0; z-index: 100; width: 100%; max-width: none; height: 100vh; height: 100dvh; border-radius: 0; background: #000; }
+.player.fs .screen { width: 100%; height: 100%; aspect-ratio: auto; background: #000; }
+/* always show the whole picture, whatever the shape of the screen */
+.player.fs .picture { inset: 0; margin: auto; width: min(100vw, 100vh * 16 / 9); width: min(100vw, 100dvh * 16 / 9); height: auto; aspect-ratio: 16 / 9; }
+.player-open, .player-open body { overflow: hidden; }
 .player.fs .controls { position: absolute; left: 50%; bottom: 20px; width: min(960px, calc(100% - 32px)); transform: translateX(-50%); border-radius: 33px; background: rgba(53, 34, 58, 0.92); transition: opacity 0.25s; }
 .player.fs .subtitle { bottom: 104px; transition: bottom 0.25s; }
 .player.fs.idle { cursor: none; }
@@ -248,6 +250,56 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .land .more-head h2 { font-size: 30px; }
 .more-head a { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
 
+/* story timeline */
+.chapter { scroll-margin-top: 28px; }
+.rail { position: fixed; z-index: 30; right: 22px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; border-radius: 26px; background: var(--panel); color: var(--text); box-shadow: 0 6px 24px rgba(30, 18, 50, 0.22); transition: background-color 0.8s; }
+.rail-open { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 4px; padding: 0; border: 0; border-radius: 50%; background: var(--marigold); color: var(--ink); }
+.rail-open:hover { background: #ffcb69; }
+.rail-open svg, .timeline-pill svg { width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+.rail ol { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+.rail-line { position: absolute; left: 50%; top: 20px; bottom: 20px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--field-line); opacity: 0.9; }
+.rail-line i { display: block; height: 100%; border-radius: 2px; background: var(--chapter); transform-origin: top; }
+.rail a { position: relative; display: grid; place-items: center; width: 52px; height: clamp(32px, 6.2vh, 46px); }
+.rail a::before { content: ''; width: 13px; height: 13px; border: 3px solid var(--field-line); border-radius: 50%; background: var(--panel); transition: transform 0.2s, background-color 0.2s; }
+.rail a.past::before { border-color: var(--chapter); background: var(--chapter); }
+.rail a[aria-current]::before { transform: scale(1.55); background: var(--panel); }
+.rail a:hover::before { transform: scale(1.4); }
+.rail a span { position: absolute; right: calc(100% + 8px); padding: 7px 14px; border-radius: 12px; background: var(--ink); color: var(--milk); font-weight: 700; font-size: 15px; line-height: 1.3; white-space: nowrap; opacity: 0; transform: translateX(6px); pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
+.rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: none; }
+.timeline-pill { position: fixed; z-index: 30; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 9px; max-width: min(300px, calc(100vw - 32px)); min-height: 50px; padding: 6px 20px 6px 14px; border: 0; border-radius: 25px; background: var(--marigold); color: var(--ink); font-weight: 800; font-size: 16px; line-height: 1.25; text-align: left; box-shadow: 0 6px 22px rgba(30, 18, 50, 0.4); }
+.timeline-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 1360px) and (min-height: 560px) {
+  .rail { display: flex; }
+  .timeline-pill { display: none; }
+}
+
+.timeline-sheet { position: fixed; inset: 0 0 0 auto; width: min(400px, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--panel); color: var(--text); overflow: hidden; }
+.timeline-sheet[open] { animation: from-right 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.timeline-sheet::backdrop { background: rgba(20, 12, 36, 0.6); }
+@keyframes from-right { from { transform: translateX(60px); opacity: 0; } }
+.sheet { display: flex; flex-direction: column; height: 100%; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 10px 24px; }
+.sheet h2 { font-size: 25px; line-height: 1.2; }
+.sheet header button { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--chip); }
+.sheet header svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 24px 32px; }
+.sheet-top { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.sheet h3 { margin: 16px 0 10px; font-size: 21px; line-height: 1.3; }
+.sheet section { position: relative; padding: 0 0 12px 28px; }
+.sheet section::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 3px; background: var(--field-line); }
+.sheet section h4 { position: relative; margin: 0; }
+.sheet section h4 a { display: flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 800; line-height: 1.3; color: var(--chapter); }
+.sheet section h4::before { content: ''; position: absolute; left: -32px; top: 9.5px; width: 17px; height: 17px; border: 4px solid var(--chapter); border-radius: 50%; background: var(--panel); }
+.sheet section.now h4::before { background: var(--chapter); }
+.sheet ol { margin: 0; padding: 0; list-style: none; }
+.sheet li { position: relative; }
+.sheet li::before { content: ''; position: absolute; left: -23px; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--field-line); outline: 3px solid var(--panel); }
+.sheet li a { display: block; margin-left: -8px; padding: 8px; border-radius: 12px; font-weight: 700; line-height: 1.35; }
+.sheet li a:hover { background: var(--chip); }
+.sheet li a[aria-current] { background: var(--rust); color: #fff; }
+.sheet li small { display: block; font-size: 14px; font-weight: 600; color: var(--text-soft); }
+.sheet li a[aria-current] small { color: #fbe6d6; }
+
 @media (max-width: 900px) {
   .card, .grid[data-n] .card { grid-column: span 6; }
   .grid[data-n='3'] .card:first-child, .grid[data-n='5'] .card:first-child { grid-column: span 12; }
@@ -256,7 +308,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .langs { max-width: none; padding-top: 0; }
 }
 @media (max-width: 600px) {
-  .wrap { padding: 0 18px; }
+  .wrap { padding-left: 18px; padding-right: 18px; }
   .hero { height: 92svh; min-height: 620px; max-height: 820px; }
   .crossing { height: 100svh; min-height: 600px; max-height: 820px; }
   .header-tools { gap: 8px; margin-left: auto; }
@@ -293,6 +345,72 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .about > .wrap { padding-top: 12px; }
   .about p { font-size: 18px; }
 }
+/* full screen while the phone is upright: words go under the picture, clear of the two rows of controls */
+@media (max-width: 600px) and (orientation: portrait) {
+  .player.fs .picture { margin-top: 12vh; }
+  .player.fs .controls { width: calc(100% - 16px); }
+  .player.fs .subtitle, .player.fs.idle .subtitle { top: calc(12vh + 100vw * 9 / 16 + 16px); bottom: auto; width: 100%; max-width: 100%; padding: 0 18px; background: none; font-size: 20px; }
+}
+/* the timeline comes up from the bottom, within reach of a thumb */
+@media (max-width: 600px) and (orientation: portrait) {
+  .timeline-sheet { inset: auto 0 0 0; width: 100%; height: 86vh; height: 86dvh; border-radius: 24px 24px 0 0; }
+  .timeline-sheet[open] { animation-name: from-below; }
+}
+@keyframes from-below { from { transform: translateY(80px); opacity: 0; } }
+/* leave room so the timeline button never hides the last line */
+@media (max-width: 1359px) { .site-footer p { padding-bottom: 96px; } }
+
+/* small phones, 320 to 374 wide */
+@media (max-width: 374px) {
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .hero h1 { font-size: 38px; }
+  .hero h1:lang(te) { font-size: 31px; }
+  .hero h1:lang(ta) { font-size: 26px; }
+  .hero p { font-size: 16.5px; }
+  .btn { min-height: 48px; padding: 6px 18px 6px 14px; font-size: 16px; }
+  .wordmark { font-size: 19px; }
+  .burger { width: 46px; height: 46px; }
+  .modes { padding: 3px; }
+  .modes button { width: 36px; height: 40px; }
+  .header-tools { gap: 6px; }
+  .card h3 { font-size: 16.5px; }
+  .card .ref { font-size: 13px; }
+  .controls button { width: 42px; }
+  .controls .time { min-width: 0; padding-left: 4px; font-size: 14px; }
+  .controls { gap: 2px 0; }
+}
+
+/* phones held sideways */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero { height: 100vh; height: 100svh; min-height: 320px; }
+  .hero-menu { top: 8px; }
+  .hero-text { padding-top: 62px; }
+  .hero h1 { font-size: clamp(30px, 5.4vw, 46px); }
+  .hero h1:lang(te) { font-size: clamp(26px, 4.6vw, 40px); }
+  .hero h1:lang(ta) { font-size: clamp(22px, 3.7vw, 34px); }
+  .hero p { max-width: 46vw; margin-top: 8px; font-size: 15.5px; }
+  .hero p:lang(ta), .hero p:lang(te) { font-size: 14px; }
+  .hero-links { margin-top: 12px; }
+  .hero-links .quiet { display: none; }
+  .btn { min-height: 44px; font-size: 15.5px; }
+  .ridge { height: 36px; }
+  .crossing { height: 130vh; height: 130svh; min-height: 420px; }
+  .crossing-text { padding-top: 60px; }
+  .crossing-text h2 { font-size: 27px; margin-bottom: 12px; }
+  .topbar { height: 60px; }
+  .player { width: min(calc(100% - 36px), max(350px, calc((100svh - 128px) * 16 / 9))); max-width: none; border-radius: 16px; }
+  .controls { flex-wrap: nowrap; padding: 4px 10px; }
+  .controls input { order: 0; flex: 1; margin: 0 6px 0 10px; }
+  .controls .playbtn { width: 44px; height: 44px; }
+  .player:not(.fs) .time { display: none; } /* leaves the seek bar room */
+  .player.fs .controls { bottom: 8px; }
+  .player.fs .subtitle { bottom: 72px; }
+  .menu-panel { max-height: calc(100svh - 76px); overflow-y: auto; }
+  .timeline-pill { right: 12px; bottom: 10px; padding: 0 13px; }
+  .timeline-pill span { display: none; }
+  .sheet header { padding-top: 8px; padding-bottom: 4px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
