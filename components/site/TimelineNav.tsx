@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Lang } from '@/lib/engine/i18n';
 import { SITE, type Words } from '@/lib/site-words';
 import { useLanguage } from './Language';
@@ -80,7 +80,7 @@ export function TimelineNav({ chapters, current }: { chapters: Item[]; current?:
         </ol>
       </nav>
 
-      <button className="timeline-pill" onClick={open} aria-haspopup="dialog" aria-label={SITE.timeline[lang]}>
+      <button className="timeline-pill" style={{ '--p': `${(Math.max(0, progress) * 100).toFixed(1)}%` } as CSSProperties} onClick={open} aria-haspopup="dialog" aria-label={SITE.timeline[lang]}>
         <ListIcon />
         <span>{at >= 0 ? chapters[at].name[lang] : SITE.timeline[lang]}</span>
       </button>
