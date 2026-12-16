@@ -1,0 +1,31 @@
+{
+  "name": "cartoon-bible",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve out",
+    "check": "tsx scripts/check-stories.ts",
+    "export-stories": "tsx scripts/export-stories.ts",
+    "audio": "tsx scripts/export-stories.ts && uv run --no-project --with edge-tts --with imageio-ffmpeg python scripts/generate_audio.py",
+    "stills": "node scripts/render-stills.mjs",
+    "preview": "node scripts/build-preview.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

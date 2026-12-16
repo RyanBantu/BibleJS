@@ -1,0 +1,40 @@
+import type { Story } from '@/lib/engine/types';
+import creation from './ot/creation';
+import adam_and_eve from './ot/adam-and-eve';
+import noahs_ark from './ot/noahs-ark';
+import tower_of_babel from './ot/tower-of-babel';
+import abraham from './ot/abraham';
+import joseph from './ot/joseph';
+import baby_moses from './ot/baby-moses';
+import burning_bush from './ot/burning-bush';
+import red_sea from './ot/red-sea';
+import ten_commandments from './ot/ten-commandments';
+import jericho from './ot/jericho';
+import ruth from './ot/ruth';
+import samuel from './ot/samuel';
+import david_and_goliath from './ot/david-and-goliath';
+import elijah from './ot/elijah';
+import fiery_furnace from './ot/fiery-furnace';
+import daniel_lions from './ot/daniel-lions';
+import esther from './ot/esther';
+import jonah from './ot/jonah';
+import birth_of_jesus from './nt/birth-of-jesus';
+import wise_men from './nt/wise-men';
+import jesus_baptism from './nt/jesus-baptism';
+import fishers_of_men from './nt/fishers-of-men';
+import water_into_wine from './nt/water-into-wine';
+import calming_the_storm from './nt/calming-the-storm';
+import feeding_5000 from './nt/feeding-5000';
+import walking_on_water from './nt/walking-on-water';
+import goodSamaritan from './nt/good-samaritan';
+import lost_sheep from './nt/lost-sheep';
+import prodigal_son from './nt/prodigal-son';
+import zacchaeus from './nt/zacchaeus';
+import lazarus from './nt/lazarus';
+import last_supper from './nt/last-supper';
+import the_cross from './nt/the-cross';
+
+/** All stories, in Bible order (Creation → Crucifixion). Add new stories here. */
+export const STORIES: Story[] = [creation, adam_and_eve, noahs_ark, tower_of_babel, abraham, joseph, baby_moses, burning_bush, red_sea, ten_commandments, jericho, ruth, samuel, david_and_goliath, elijah, fiery_furnace, daniel_lions, esther, jonah, birth_of_jesus, wise_men, jesus_baptism, fishers_of_men, water_into_wine, calming_the_storm, feeding_5000, walking_on_water, goodSamaritan, lost_sheep, prodigal_son, zacchaeus, lazarus, last_supper, the_cross];
+
+export const getStory = (id: string) => STORIES.find((s) => s.id === id);
